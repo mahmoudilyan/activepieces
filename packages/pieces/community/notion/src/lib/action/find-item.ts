@@ -1,6 +1,6 @@
 import { notionAuth } from '../../';
 import { createAction } from '@activepieces/pieces-framework';
-import { notionCommon } from '../common';
+import { notionCommon, NOTION_VERSION } from '../common';
 import { Client } from '@notionhq/client';
 
 export const findDatabaseItem = createAction({
@@ -18,7 +18,7 @@ export const findDatabaseItem = createAction({
 
 		const notion = new Client({
 			auth: context.auth.access_token,
-			notionVersion: '2022-02-22',
+			notionVersion: NOTION_VERSION,
 		});
 
 		const { properties } = await notion.databases.retrieve({

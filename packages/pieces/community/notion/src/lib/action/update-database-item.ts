@@ -7,7 +7,7 @@ import { Client } from '@notionhq/client';
 import { NotionFieldMapping } from '../common/models';
 
 import { notionAuth } from '../..';
-import { notionCommon } from '../common';
+import { notionCommon, NOTION_VERSION } from '../common';
 export const updateDatabaseItem = createAction({
   auth: notionAuth,
   name: 'update_database_item',
@@ -28,7 +28,7 @@ export const updateDatabaseItem = createAction({
 
     const notion = new Client({
       auth: (context.auth as OAuth2PropertyValue).access_token,
-      notionVersion: '2022-02-22',
+      notionVersion: NOTION_VERSION,
     });
     const { properties } = await notion.databases.retrieve({
       database_id: database_id as unknown as string,

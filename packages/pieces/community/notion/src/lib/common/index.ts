@@ -1,6 +1,23 @@
 import { OAuth2PropertyValue, Property, DynamicPropsValue } from '@activepieces/pieces-framework';
+import { httpClient, HttpMethod } from '@activepieces/pieces-common';
 import { Client } from '@notionhq/client';
 import { NotionFieldMapping } from './models';
+
+// Version used by the pinned @notionhq/client SDK calls. The SDK (2.2.x) predates
+// the 2025-09-03 data-sources model, so it must stay on this version.
+export const NOTION_VERSION = '2022-02-22';
+
+// The Markdown Content API only exists on this version and is not covered by the
+// pinned SDK, so getPageMarkdown calls it over plain HTTP.
+export const NOTION_MARKDOWN_VERSION = '2026-03-11';
+
+export type NotionPageMarkdown = {
+	object: string;
+	id: string;
+	markdown: string;
+	truncated: boolean;
+	unknown_block_ids: string[];
+};
 
 export const notionCommon = {
 	baseUrl: 'https://api.notion.com/v1',
@@ -19,7 +36,7 @@ export const notionCommon = {
 			}
 			const notion = new Client({
 				auth: (auth as OAuth2PropertyValue).access_token,
-				notionVersion: '2022-02-22',
+				notionVersion: NOTION_VERSION,
 			});
 			const databases = await notion.search({
 				filter: {
@@ -53,7 +70,7 @@ export const notionCommon = {
 			}
 			const notion = new Client({
 				auth: (auth as OAuth2PropertyValue).access_token,
-				notionVersion: '2022-02-22',
+				notionVersion: NOTION_VERSION,
 			});
 			const { results } = await notion.databases.query({
 				database_id: database_id as string,
@@ -87,7 +104,7 @@ export const notionCommon = {
 			try {
 				const notion = new Client({
 					auth: (auth as OAuth2PropertyValue).access_token,
-					notionVersion: '2022-02-22',
+					notionVersion: NOTION_VERSION,
 				});
 				const { properties } = await notion.databases.retrieve({
 					database_id: database_id as unknown as string,
@@ -156,7 +173,7 @@ export const notionCommon = {
 			try {
 				const notion = new Client({
 					auth: (auth as OAuth2PropertyValue).access_token,
-					notionVersion: '2022-02-22',
+					notionVersion: NOTION_VERSION,
 				});
 				const { properties } = await notion.databases.retrieve({
 					database_id: database_id as unknown as string,
@@ -236,7 +253,7 @@ export async function getPages(
 ): Promise<any[]> {
 	const notion = new Client({
 		auth: auth.access_token,
-		notionVersion: '2022-02-22',
+		notionVersion: NOTION_VERSION,
 	});
 
 	let filter: any = {
@@ -284,4 +301,23 @@ export async function getPages(
 		sort: sortObj,
 	});
 	return pages.results as any[];
+}
+
+// Reads a whole page as Markdown in one request through the Markdown Content API,
+// instead of walking the block tree with many block-children calls.
+export async function getPageMarkdown(
+	auth: OAuth2PropertyValue,
+	pageId: string,
+	includeTranscript = false,
+): Promise<NotionPageMarkdown> {
+	const response = await httpClient.sendRequest<NotionPageMarkdown>({
+		method: HttpMethod.GET,
+		url: `https://api.notion.com/v1/pages/${pageId}/markdown`,
+		headers: {
+			Authorization: `Bearer ${auth.access_token}`,
+			'Notion-Version': NOTION_MARKDOWN_VERSION,
+		},
+		queryParams: includeTranscript ? { include_transcript: 'true' } : undefined,
+	});
+	return response.body;
 }
