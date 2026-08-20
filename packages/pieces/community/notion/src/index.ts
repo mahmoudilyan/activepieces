@@ -9,6 +9,7 @@ import { PieceCategory } from '@activepieces/shared';
 import { appendToPage } from './lib/action/append-to-page';
 import { createDatabaseItem } from './lib/action/create-database-item';
 import { createPage } from './lib/action/create-page';
+import { getPageContent } from './lib/action/get-page-content';
 import { updateDatabaseItem } from './lib/action/update-database-item';
 import { newDatabaseItem } from './lib/triggers/new-database-item';
 import { updatedDatabaseItem } from './lib/triggers/updated-database-item';
@@ -45,6 +46,7 @@ export const notion = createPiece({
     findDatabaseItem,
     createPage,
     appendToPage,
+    getPageContent,
     createCustomApiCallAction({
       baseUrl: () => 'https://api.notion.com/v1',
       auth: notionAuth,

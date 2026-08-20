@@ -9,7 +9,7 @@ import {
   OAuth2PropertyValue,
 } from '@activepieces/pieces-framework';
 import dayjs from 'dayjs';
-import { notionCommon } from '../common';
+import { notionCommon, NOTION_VERSION } from '../common';
 import { Client } from '@notionhq/client';
 import { notionAuth } from '../..';
 import { isNil } from '@activepieces/shared';
@@ -155,7 +155,7 @@ const getResponse = async (
 ) => {
   const notion = new Client({
     auth: authentication.access_token,
-    notionVersion: '2022-02-22',
+    notionVersion: NOTION_VERSION,
   });
   let cursor;
   let hasMore = true;
